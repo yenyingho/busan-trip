@@ -1,0 +1,929 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>釜山行程表</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@300;400;500;700&display=swap');
+    :root {
+      --blue:#7AAFC4; --blue-mid:#A8CCDA; --blue-pale:#E2EFF5;
+      --bg:#F8F8F8; --dot:#D8D8D8; --white:#FFFFFF;
+      --black:#1C1C1C; --gray-dark:#3A3A3A; --gray-mid:#606060;
+      --gray-light:#9A9A9A; --border:#E0E0E0;
+    }
+    *{box-sizing:border-box;margin:0;padding:0}
+    body{font-family:'Noto Sans TC',-apple-system,sans-serif;background:var(--bg);background-image:radial-gradient(var(--dot) 1.8px,transparent 1.8px);background-size:22px 22px;color:var(--black)}
+
+    /* Header */
+    .site-header{background:var(--white);border-bottom:2px solid var(--black);padding:14px 40px;display:flex;align-items:baseline;gap:14px}
+    .site-header .brand{font-size:.68rem;letter-spacing:.32em;color:var(--blue);font-weight:700;text-transform:uppercase;flex-shrink:0}
+    .site-header h1{font-size:1.35rem;font-weight:700;color:var(--black)}
+    .site-header .dates{font-size:.75rem;color:var(--gray-light);margin-left:auto}
+
+    /* Nav */
+    .nav-wrap{background:var(--white);border-bottom:1px solid var(--border);padding:0 40px;overflow-x:auto}
+    .nav-tabs{display:flex;gap:0;min-width:max-content}
+    .nav-tab{padding:10px 22px;border:none;border-bottom:2px solid transparent;background:transparent;color:var(--gray-mid);cursor:pointer;font-size:.85rem;font-weight:500;text-decoration:none;white-space:nowrap;transition:all .15s;display:inline-block;font-family:inherit}
+    .nav-tab:hover{color:var(--black);border-bottom-color:var(--blue)}
+    .nav-tab.active{color:var(--black);border-bottom-color:var(--black);font-weight:700}
+
+    /* Main */
+    .main{max-width:1100px;margin:0 auto;padding:28px 40px 60px}
+    .section{display:none}.section.active{display:block}
+
+    /* Section title */
+    .section-title{font-size:1.1rem;font-weight:700;color:var(--black);margin-bottom:20px;padding-bottom:10px;border-bottom:2px solid var(--black)}
+
+    /* Day tabs */
+    .day-tabs{display:flex;gap:6px;margin-bottom:14px;flex-wrap:wrap}
+    .day-tab{padding:7px 16px;border-radius:8px;border:1px solid var(--border);background:var(--white);color:var(--gray-mid);cursor:pointer;font-size:.8rem;font-weight:500;transition:all .14s;line-height:1.4;text-align:left;font-family:inherit}
+    .day-tab small{font-size:.66rem;color:var(--gray-light);display:block}
+    .day-tab:hover{border-color:var(--blue);color:var(--blue)}
+    .day-tab.active{background:var(--black);border-color:var(--black);color:var(--white)}
+    .day-tab.active small{color:var(--blue-mid)}
+
+    /* Day content */
+    .day-content{display:none}.day-content.active{display:block}
+
+    /* Day banner */
+    .day-banner{background:var(--black);color:var(--white);padding:13px 18px;border-radius:8px;margin-bottom:14px;display:flex;align-items:center;gap:10px}
+    .day-label{font-size:.7rem;font-weight:700;color:var(--blue-mid);letter-spacing:.1em}
+    .day-sep{color:#555}
+    .day-area{font-size:.88rem;font-weight:600}
+
+    /* Event list */
+    .event-list{display:flex;flex-direction:column;gap:8px;position:relative;padding-left:14px}
+    .event-list::before{content:'';position:absolute;left:4px;top:0;bottom:0;width:1px;background:repeating-linear-gradient(to bottom,var(--border) 0,var(--border) 4px,transparent 4px,transparent 8px)}
+    .event-card{background:var(--white);border-radius:8px;padding:11px 14px;display:flex;align-items:flex-start;gap:10px;border:1px solid var(--border);transition:box-shadow .14s}
+    .event-card:hover{box-shadow:0 3px 10px rgba(0,0,0,.08)}
+    .event-dot{width:8px;height:8px;border-radius:50%;background:var(--gray-dark);margin-top:5px;flex-shrink:0}
+    .event-dot.blue{background:var(--blue)}
+    .event-time{font-size:.68rem;color:var(--blue);font-weight:700;min-width:36px;padding-top:2px}
+    .event-body{flex:1}
+    .event-name{font-weight:600;font-size:.88rem;color:var(--black)}
+    .event-name a{color:var(--black);text-decoration:none}
+    .event-name a:hover{color:var(--blue);text-decoration:underline}
+    .stars{color:var(--blue);font-size:.7rem;margin-left:5px}
+    .event-meta{font-size:.74rem;color:var(--gray-mid);margin-top:3px;line-height:1.5}
+    .event-note{font-size:.71rem;color:var(--gray-light);margin-top:2px;line-height:1.45}
+    .event-note a{color:var(--blue);text-decoration:none}
+    .tag{display:inline-block;padding:1px 8px;border-radius:4px;font-size:.62rem;font-weight:500;margin-top:4px;margin-right:3px}
+    .t-rest{background:var(--blue-pale);color:#3A7A96}
+    .t-cafe{background:#F2F2F2;color:#505050}
+    .t-free{background:#EFEFEF;color:#555}
+    .t-paid{background:var(--blue-pale);color:#3A7A96}
+    .t-move{background:#F5F5F5;color:#888;border:1px solid #E5E5E5}
+    .t-shop{background:#F0F0F0;color:#444}
+    .t-hotel{background:var(--blue-pale);color:#3A7A96}
+    .t-drug{background:#EFEFEF;color:#505050}
+
+    /* Food */
+    .food-section{margin-bottom:22px}
+    .food-section h3{font-size:.95rem;font-weight:700;margin-bottom:10px;padding-bottom:6px;border-bottom:1px solid var(--border)}
+    .food-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:8px}
+    .sub-card{background:var(--white);border-radius:8px;padding:11px 13px;border:1px solid var(--border)}
+    .sub-card h4{font-size:.84rem;font-weight:600}
+    .sub-card h4 a{color:var(--black);text-decoration:none}
+    .sub-card h4 a:hover{color:var(--blue)}
+    .sub-card p{font-size:.75rem;color:var(--gray-mid);margin-top:3px;line-height:1.5}
+
+    /* Info */
+    .info-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:12px}
+    .info-card{background:var(--white);border-radius:8px;padding:16px;border:1px solid var(--border)}
+    .info-card h3{font-size:.9rem;font-weight:700;margin-bottom:10px}
+    .info-card ul{padding-left:14px}
+    .info-card li{font-size:.82rem;color:var(--gray-mid);line-height:1.9}
+    .info-card p{font-size:.82rem;color:var(--gray-mid);line-height:1.7}
+    .info-card a{color:var(--blue);text-decoration:none}
+
+    /* Packing list */
+    .pack-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
+    .pack-progress{font-size:.78rem;color:var(--gray-mid)}
+    .pack-category{margin-bottom:20px}
+    .pack-category h3{font-size:.88rem;font-weight:700;color:var(--gray-dark);margin-bottom:8px;padding-bottom:5px;border-bottom:1px solid var(--border)}
+    .pack-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:5px}
+    .pack-item{display:flex;align-items:center;gap:8px;padding:8px 12px;background:var(--white);border-radius:6px;border:1px solid var(--border);cursor:pointer;font-size:.82rem;color:var(--gray-dark);transition:background .1s;user-select:none}
+    .pack-item:hover{background:var(--blue-pale)}
+    .pack-item.checked{background:#F5F5F5;color:var(--gray-light)}
+    .pack-item.checked span{text-decoration:line-through}
+    .pack-item input[type=checkbox]{accent-color:var(--blue);width:14px;height:14px;flex-shrink:0}
+
+    /* Music button */
+    #music-btn{position:fixed;bottom:24px;right:24px;z-index:9999;width:42px;height:42px;border-radius:8px;border:1.5px solid var(--border);background:var(--white);color:var(--gray-mid);cursor:pointer;font-size:1rem;display:flex;align-items:center;justify-content:center;box-shadow:0 2px 8px rgba(0,0,0,.12);transition:all .2s;font-family:inherit}
+    #music-btn:hover{border-color:var(--blue);color:var(--blue)}
+    #music-btn.playing{background:var(--black);border-color:var(--black);color:var(--white)}
+    #music-btn .bars{display:none;gap:2px;align-items:flex-end;height:14px}
+    #music-btn.playing .bars{display:flex}
+    #music-btn.playing .note{display:none}
+    #music-btn .bar{width:3px;background:var(--white);border-radius:2px;animation:bar-bounce .8s ease-in-out infinite}
+    #music-btn .bar:nth-child(1){height:6px;animation-delay:0s}
+    #music-btn .bar:nth-child(2){height:12px;animation-delay:.2s}
+    #music-btn .bar:nth-child(3){height:8px;animation-delay:.4s}
+    @keyframes bar-bounce{0%,100%{transform:scaleY(1)}50%{transform:scaleY(1.8)}}
+
+    /* Accounting */
+    .acct-top{display:grid;grid-template-columns:340px 1fr;gap:18px;margin-bottom:18px}
+    @media(max-width:800px){.acct-top{grid-template-columns:1fr}}
+    .acct-form{background:var(--white);border-radius:8px;padding:18px;border:1px solid var(--border)}
+    .acct-form h3{font-size:.92rem;font-weight:700;margin-bottom:14px}
+    .form-row{margin-bottom:11px}
+    .form-row label{display:block;font-size:.72rem;font-weight:600;color:var(--gray-dark);margin-bottom:3px}
+    .form-row input,.form-row select{width:100%;padding:7px 10px;border:1px solid var(--border);border-radius:6px;font-size:.82rem;color:var(--black);background:var(--white);font-family:inherit}
+    .form-row input:focus,.form-row select:focus{outline:none;border-color:var(--blue)}
+    .amt-row{display:flex;gap:7px}
+    .amt-row input{flex:1}
+    .amt-row select{width:88px;flex-shrink:0}
+    .cb-group{display:flex;flex-wrap:wrap;gap:5px}
+    .mcb{display:flex;align-items:center;gap:4px;padding:4px 10px;border:1px solid var(--border);border-radius:4px;cursor:pointer;font-size:.78rem;background:var(--white);transition:all .12s;font-family:inherit}
+    .mcb.sel{background:var(--black);border-color:var(--black);color:var(--white)}
+    .mcb.sel-payer{background:var(--blue);border-color:var(--blue);color:var(--white)}
+    .btn-add{width:100%;padding:9px;background:var(--black);color:var(--white);border:none;border-radius:6px;font-size:.84rem;font-weight:600;cursor:pointer;font-family:inherit;margin-top:6px}
+    .btn-add:hover{background:var(--gray-dark)}
+    .exchange-row{display:flex;align-items:center;gap:6px;margin-bottom:14px;font-size:.76rem;color:var(--gray-mid);background:#FAFAFA;padding:8px 12px;border-radius:6px;border:1px solid var(--border)}
+    .exchange-row input{width:72px;padding:4px 7px;border:1px solid var(--border);border-radius:4px;font-size:.78rem;text-align:right;font-family:inherit}
+    .acct-list{background:var(--white);border-radius:8px;padding:18px;border:1px solid var(--border)}
+    .acct-list h3{font-size:.92rem;font-weight:700;margin-bottom:12px}
+    .exp-table{width:100%;border-collapse:collapse;font-size:.76rem}
+    .exp-table th{text-align:left;color:var(--gray-light);font-weight:600;padding:4px 7px;border-bottom:1px solid var(--border);font-size:.68rem}
+    .exp-table td{padding:7px 7px;border-bottom:1px solid #F0F0F0;color:var(--gray-dark);vertical-align:top}
+    .exp-table tr:hover td{background:#FAFAFA}
+    .btn-del{background:none;border:none;color:var(--gray-light);cursor:pointer;font-size:.75rem;padding:1px 4px}
+    .btn-del:hover{color:#CC3333}
+    .settlement{background:var(--white);border-radius:8px;padding:18px;border:1px solid var(--border)}
+    .settlement h3{font-size:.92rem;font-weight:700;margin-bottom:10px}
+    .bal-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:7px;margin-bottom:16px}
+    .bal-card{background:#FAFAFA;border:1px solid var(--border);border-radius:6px;padding:10px;text-align:center}
+    .bal-card .bname{font-size:.74rem;color:var(--gray-mid)}
+    .bal-card .bamt{font-size:.95rem;font-weight:700;margin-top:3px}
+    .bamt.pos{color:#2A8A56}.bamt.neg{color:#CC3333}.bamt.zer{color:var(--gray-light)}
+    .settle-row{display:flex;align-items:center;justify-content:space-between;padding:9px 13px;background:var(--blue-pale);border-radius:6px;margin-bottom:5px;font-size:.82rem}
+    .settle-arrow{color:var(--blue);margin:0 6px}
+    .settle-amt{font-weight:700}
+    .settle-empty{font-size:.82rem;color:var(--gray-light);text-align:center;padding:18px}
+
+    /* Footer */
+    footer{text-align:center;padding:20px;color:var(--gray-light);font-size:.72rem;letter-spacing:.05em}
+
+    @media(max-width:768px){
+      .main{padding:20px 16px 40px}
+      .site-header{padding:12px 16px}
+      .nav-wrap{padding:0 16px}
+      .acct-top{grid-template-columns:1fr}
+    }
+  </style>
+</head>
+<body>
+
+<header class="site-header">
+  <span class="brand">Busan 2026</span>
+  <h1>釜山行程表</h1>
+  <span class="dates">06/23 — 06/29 · 7天6夜</span>
+</header>
+
+<div class="nav-wrap">
+  <nav class="nav-tabs">
+    <a class="nav-tab active" href="#" onclick="showSection('itinerary',this);return false;">行程表</a>
+    <a class="nav-tab" href="#" onclick="showSection('food',this);return false;">餐食資訊</a>
+    <a class="nav-tab" href="#" onclick="showSection('packing',this);return false;">行李清單</a>
+    <a class="nav-tab" href="#" onclick="showSection('accounting',this);return false;">記帳</a>
+    <a class="nav-tab" href="#" onclick="showSection('info',this);return false;">旅遊資訊</a>
+  </nav>
+</div>
+
+<main class="main">
+
+<!-- ═══════════════════ 行程表 ═══════════════════ -->
+<section id="itinerary" class="section active">
+  <div class="day-tabs">
+    <button class="day-tab active" onclick="showDay(1,this)">Day 01<small>6/23 二</small></button>
+    <button class="day-tab" onclick="showDay(2,this)">Day 02<small>6/24 三</small></button>
+    <button class="day-tab" onclick="showDay(3,this)">Day 03<small>6/25 四</small></button>
+    <button class="day-tab" onclick="showDay(4,this)">Day 04<small>6/26 五</small></button>
+    <button class="day-tab" onclick="showDay(5,this)">Day 05<small>6/27 六</small></button>
+    <button class="day-tab" onclick="showDay(6,this)">Day 06<small>6/28 日</small></button>
+    <button class="day-tab" onclick="showDay(7,this)">Day 07<small>6/29 一</small></button>
+  </div>
+
+  <!-- Day 1 -->
+  <div id="day-1" class="day-content active">
+    <div class="day-banner"><span class="day-label">DAY 01</span><span class="day-sep">｜</span><span class="day-area">抵達釜山 · 廣安里</span></div>
+    <div class="event-list">
+      <div class="event-card">
+        <div class="event-time">20:30</div><div class="event-dot"></div>
+        <div class="event-body">
+          <div class="event-name"><a href="https://map.naver.com/p/directions/3ACgU4,2z9BuY,%EA%B9%80%ED%95%B4%EA%B5%AD%EC%A0%9C%EA%B3%B5%ED%95%AD%20%EA%B5%AD%EC%A0%9C%EC%84%A0%EC%B2%AD%EC%82%AC,34301761,PLACE_POI/3AJl2W,2z8GD1,%EB%B6%80%EC%82%B0%20%EC%88%98%EC%98%81%EA%B5%AC%20%EA%B4%91%EC%95%882%EB%8F%99%20199-3,,ADDRESS_POI/-/car?c=11.00,0,0,0,dh" target="_blank">機場 → 飯店</a></div>
+          <div class="event-meta">廣安2洞 199-3 · 地鐵金蓮站 · 計程車</div>
+          <span class="tag t-move">交通</span>
+        </div>
+      </div>
+      <div class="event-card">
+        <div class="event-time">夜間</div><div class="event-dot blue"></div>
+        <div class="event-body">
+          <div class="event-name"><a href="https://naver.me/GRo2Nz6h" target="_blank">廣安里海灘</a><span class="stars">★★★</span></div>
+          <div class="event-meta">免費 · 水營區 광안동</div>
+          <span class="tag t-free">免費景點</span>
+        </div>
+      </div>
+      <div class="event-card">
+        <div class="event-time">夜間</div><div class="event-dot"></div>
+        <div class="event-body">
+          <div class="event-name"><a href="https://map.naver.com/p/directions/3AJg5o,2z8YNa,%EC%98%AC%EB%A6%AC%EB%B8%8C%EC%98%81%20%EB%B6%80%EC%82%B0%EA%B4%91%EC%95%88%EC%97%AD%EC%A0%90,1030537087,PLACE_POI/3AJl2W,2z8GD1,%EB%B6%80%EC%82%B0%20%EC%88%98%EC%98%81%EA%B5%AC%20%EA%B4%91%EC%95%882%EB%8F%99%20199-3,,ADDRESS_POI/-/walk?c=15.00,0,0,0,dh" target="_blank">Olive Young 광안역점</a><span class="stars">★★★</span></div>
+          <div class="event-meta">開到 22:30 · 步行17分 / 計程車9分（₩5,300）</div>
+          <span class="tag t-shop">購物</span>
+        </div>
+      </div>
+      <div class="event-card">
+        <div class="event-time">白天</div><div class="event-dot"></div>
+        <div class="event-body">
+          <div class="event-name"><a href="https://naver.me/5WOQqri9" target="_blank">all Sunday 올선데이 광안점</a><span class="stars">★★★</span></div>
+          <div class="event-meta">8:00–22:00 · 廣安里</div>
+          <span class="tag t-cafe">咖啡廳</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Day 2 -->
+  <div id="day-2" class="day-content">
+    <div class="day-banner"><span class="day-label">DAY 02</span><span class="day-sep">｜</span><span class="day-area">西面 · 田浦</span></div>
+    <div class="event-list">
+      <div class="event-card">
+        <div class="event-time">10:30</div><div class="event-dot"></div>
+        <div class="event-body">
+          <div class="event-name"><a href="https://naver.me/xZVbDc9R" target="_blank">樂天百貨 롯데백화점（釜山本店）</a><span class="stars">★★☆</span></div>
+          <div class="event-meta">週一–四 10:30–20:00 / 週五六日 10:30–20:30 · 西面</div>
+          <div class="event-note">可以在這裡解決午餐</div>
+          <span class="tag t-shop">逛街</span>
+        </div>
+      </div>
+      <div class="event-card">
+        <div class="event-time">10:00</div><div class="event-dot"></div>
+        <div class="event-body">
+          <div class="event-name"><a href="https://naver.me/GDLH9RqB" target="_blank">stue 스투</a><span class="stars">★★☆</span></div>
+          <div class="event-meta">10:00–20:00 · 田浦</div>
+          <span class="tag t-cafe">咖啡廳</span>
+        </div>
+      </div>
+      <div class="event-card">
+        <div class="event-time">12:00</div><div class="event-dot"></div>
+        <div class="event-body">
+          <div class="event-name"><a href="https://naver.me/GipBgQrH" target="_blank">ete object shop 에떼오브제</a><span class="stars">★★☆</span></div>
+          <div class="event-meta">12:00–19:00（週二可能公休）· 田浦</div>
+          <span class="tag t-shop">選品店</span>
+        </div>
+      </div>
+      <div class="event-card">
+        <div class="event-time">12:00</div><div class="event-dot"></div>
+        <div class="event-body">
+          <div class="event-name"><a href="https://naver.me/G65tYqsF" target="_blank">브라켓테이블</a><span class="stars">★★☆</span></div>
+          <div class="event-meta">12:00–20:00 · 田浦</div>
+          <span class="tag t-shop">選品店</span>
+        </div>
+      </div>
+      <div class="event-card">
+        <div class="event-time">16:00</div><div class="event-dot blue"></div>
+        <div class="event-body">
+          <div class="event-name"><a href="https://naver.me/G58gLMg2" target="_blank">晚餐：83獬豸 83해치（西面）</a><span class="stars">★★☆</span></div>
+          <div class="event-meta">16:00–00:30 · 西面 서전로 11-1</div>
+          <div class="event-note">需抽號碼牌，平均排隊3小時以上 · 附近有超大Olive Young · 訂位：<a href="https://app.catchtable.co.kr/ct/shop/83haechi" target="_blank">CatchTable</a></div>
+          <span class="tag t-rest">餐廳</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Day 3 -->
+  <div id="day-3" class="day-content">
+    <div class="day-banner"><span class="day-label">DAY 03</span><span class="day-sep">｜</span><span class="day-area">迎月路 · 青沙浦</span></div>
+    <div class="event-list">
+      <div class="event-card">
+        <div class="event-time">10:30</div><div class="event-dot"></div>
+        <div class="event-body"><div class="event-name">計程車出門去尾浦</div><span class="tag t-move">交通</span></div>
+      </div>
+      <div class="event-card">
+        <div class="event-time">12:00</div><div class="event-dot blue"></div>
+        <div class="event-body">
+          <div class="event-name"><a href="https://naver.me/5mI03xa7" target="_blank">午餐：大海鮑魚粥 바다마루전복죽</a><span class="stars">★★★</span></div>
+          <div class="event-meta">7:00–14:00 &amp; 16:00–20:00 · 海雲台 迎月路</div>
+          <span class="tag t-rest">餐廳</span>
+        </div>
+      </div>
+      <div class="event-card">
+        <div class="event-time">14:00</div><div class="event-dot"></div>
+        <div class="event-body">
+          <div class="event-name"><a href="https://naver.me/xrSQSF2f" target="_blank">自然島鹽可頌 자연도소금빵</a><span class="stars">★★★</span></div>
+          <div class="event-meta">9:00–22:00 · 海雲台 迎月路</div>
+          <span class="tag t-cafe">食物</span>
+        </div>
+      </div>
+      <div class="event-card">
+        <div class="event-time">15:00</div><div class="event-dot blue"></div>
+        <div class="event-body">
+          <div class="event-name"><a href="https://naver.me/FafyrnAe" target="_blank">膠囊列車（尾浦 → 青沙浦）</a><span class="stars">★★★</span></div>
+          <div class="event-meta">09:00–19:30 · 미포역 · 一人 ₩315（給鈁）</div>
+          <div class="event-note">✰ 已預訂</div>
+          <span class="tag t-paid">要錢景點</span>
+        </div>
+      </div>
+      <div class="event-card">
+        <div class="event-time">16:00</div><div class="event-dot"></div>
+        <div class="event-body">
+          <div class="event-name"><a href="https://naver.me/Gxk1OJez" target="_blank">DIART 디아트커피</a><span class="stars">★★★</span></div>
+          <div class="event-meta">9:30–21:00 · 海雲台 青沙浦</div>
+          <div class="event-note">推薦：蜂蜜奶油麵包</div>
+          <span class="tag t-cafe">咖啡廳</span>
+        </div>
+      </div>
+      <div class="event-card">
+        <div class="event-time">17:30</div><div class="event-dot"></div>
+        <div class="event-body">
+          <div class="event-name">青沙浦海岸列車平交道<span class="stars">★★☆</span></div>
+          <div class="event-meta">청사포로 120-1 2층</div>
+          <span class="tag t-free">免費景點</span>
+        </div>
+      </div>
+      <div class="event-card">
+        <div class="event-time">18:30</div><div class="event-dot"></div>
+        <div class="event-body"><div class="event-name">計程車青沙浦回尾浦</div><span class="tag t-move">交通</span></div>
+      </div>
+      <div class="event-card">
+        <div class="event-time">19:00</div><div class="event-dot blue"></div>
+        <div class="event-body">
+          <div class="event-name"><a href="https://naver.me/GMmg7amE" target="_blank">晚餐：嚴湧帛豬肉湯飯 엄용백 돼지국밥</a><span class="stars">★★☆</span></div>
+          <div class="event-meta">8:00–20:30 · 海雲台 舊南路</div>
+          <div class="event-note">白飯已泡在湯裡，不要以為沒飯再多點！</div>
+          <span class="tag t-rest">餐廳</span>
+        </div>
+      </div>
+      <div class="event-card">
+        <div class="event-time">21:00</div><div class="event-dot"></div>
+        <div class="event-body"><div class="event-name">自由逛街購物</div><span class="tag t-shop">購物</span></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Day 4 -->
+  <div id="day-4" class="day-content">
+    <div class="day-banner"><span class="day-label">DAY 04</span><span class="day-sep">｜</span><span class="day-area">影島 · 南浦洞</span></div>
+    <div class="event-list">
+      <div class="event-card">
+        <div class="event-time">白天</div><div class="event-dot blue"></div>
+        <div class="event-body">
+          <div class="event-name"><a href="https://naver.me/xLWAPvjS" target="_blank">白淺灘文化村 흰여울문화마을</a><span class="stars">★★☆</span></div>
+          <div class="event-meta">免費 · 影島區 영선동4가</div>
+          <span class="tag t-free">免費景點</span>
+        </div>
+      </div>
+      <div class="event-card">
+        <div class="event-time">白天</div><div class="event-dot blue"></div>
+        <div class="event-body">
+          <div class="event-name"><a href="https://naver.me/F0z2wZum" target="_blank">白淺灘足浴 족욕카페 뷰</a><span class="stars">★★★</span></div>
+          <div class="event-meta">週一–四 10:00–20:00 / 週五–日 9:00–20:00 · 影島區</div>
+          <div class="event-note">₩15,000（約NT$360）· 現金或轉帳</div>
+          <span class="tag t-paid">要錢景點</span>
+        </div>
+      </div>
+      <div class="event-card">
+        <div class="event-time">白天</div><div class="event-dot"></div>
+        <div class="event-body">
+          <div class="event-name"><a href="https://naver.me/GSDABss1" target="_blank">having moment 해빙모먼트</a><span class="stars">★★☆</span></div>
+          <div class="event-meta">9:00–20:00 · 影島區 절영로 196</div>
+          <span class="tag t-cafe">咖啡廳</span>
+        </div>
+      </div>
+      <div class="event-card">
+        <div class="event-time">白天</div><div class="event-dot blue"></div>
+        <div class="event-body">
+          <div class="event-name"><a href="https://naver.me/FIfsvnna" target="_blank">ARTE museum 아르떼뮤지엄 부산</a><span class="stars">★★☆</span></div>
+          <div class="event-meta">10:00–20:00 · 影島區 · 釜山pass可用（待定）</div>
+          <span class="tag t-paid">要錢景點</span>
+        </div>
+      </div>
+      <div class="event-card">
+        <div class="event-time">南浦洞</div><div class="event-dot"></div>
+        <div class="event-body">
+          <div class="event-name"><a href="https://naver.me/5vcvjKCd" target="_blank">瞳孔眼鏡 눈동자안경</a><span class="stars">★★☆</span></div>
+          <div class="event-meta">9:30–18:00 · 南浦洞 광복로35번길 15</div>
+          <span class="tag t-free">免費景點</span>
+        </div>
+      </div>
+      <div class="event-card">
+        <div class="event-time">南浦洞</div><div class="event-dot blue"></div>
+        <div class="event-body">
+          <div class="event-name"><a href="https://naver.me/xa5NMsfT" target="_blank">韓一社藥局 한일사약국</a><span class="stars">★★★</span></div>
+          <div class="event-meta">8:00–21:30 · 南浦洞 광복로 31</div>
+          <span class="tag t-drug">藥局</span>
+        </div>
+      </div>
+      <div class="event-card">
+        <div class="event-time">南浦洞</div><div class="event-dot"></div>
+        <div class="event-body">
+          <div class="event-name"><a href="https://naver.me/Fnm0F16k" target="_blank">BIFF 廣場 부산BIFF거리</a><span class="stars">★★☆</span></div>
+          <div class="event-meta">南浦洞 구덕로 44</div>
+          <span class="tag t-shop">逛街</span>
+        </div>
+      </div>
+      <div class="event-card">
+        <div class="event-time">南浦洞</div><div class="event-dot"></div>
+        <div class="event-body">
+          <div class="event-name"><a href="https://naver.me/5r9Doeph" target="_blank">wonder place 원더플레이스 광복FSS점</a><span class="stars">★★☆</span></div>
+          <div class="event-meta">11:30–22:00 · 南浦洞 광복로 79-1</div>
+          <div class="event-note">賴甲魚說很好逛</div>
+          <span class="tag t-shop">逛街</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Day 5 -->
+  <div id="day-5" class="day-content">
+    <div class="day-banner"><span class="day-label">DAY 05</span><span class="day-sep">｜</span><span class="day-area">廣安里 · 無人機表演</span></div>
+    <div class="event-list">
+      <div class="event-card">
+        <div class="event-time">20:00</div><div class="event-dot blue"></div>
+        <div class="event-body">
+          <div class="event-name">廣安里無人機表演<span class="stars">★★☆</span></div>
+          <div class="event-meta">每晚 20:00 &amp; 22:00 各一場 · 廣安里海灘</div>
+          <span class="tag t-free">免費景點</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Day 6 -->
+  <div id="day-6" class="day-content">
+    <div class="day-banner"><span class="day-label">DAY 06</span><span class="day-sep">｜</span><span class="day-area">海雲台 · 機張</span></div>
+    <div class="event-list">
+      <div class="event-card">
+        <div class="event-time">9:00</div><div class="event-dot blue"></div>
+        <div class="event-body">
+          <div class="event-name"><a href="https://naver.me/Fw7ivtV9" target="_blank">早餐：offon 오프온</a><span class="stars">★★★</span></div>
+          <div class="event-meta">8:00–17:00 · 海雲台 우동1로38번길 12</div>
+          <div class="event-note">法式吐司必吃！小丹推推</div>
+          <span class="tag t-cafe">咖啡廳</span>
+        </div>
+      </div>
+      <div class="event-card">
+        <div class="event-time">10:00</div><div class="event-dot blue"></div>
+        <div class="event-body">
+          <div class="event-name"><a href="https://naver.me/IDFUcLWo" target="_blank">Skyline Luge 스카이라인루지 부산</a><span class="stars">★★★</span></div>
+          <div class="event-meta">10:00–18:00 · 機張郡 기장해안로 205</div>
+          <div class="event-note">釜山pass可免費兩趟 · 可用KKday / Klook預訂</div>
+          <span class="tag t-paid">要錢景點</span>
+        </div>
+      </div>
+      <div class="event-card">
+        <div class="event-time">機張</div><div class="event-dot"></div>
+        <div class="event-body">
+          <div class="event-name"><a href="https://naver.me/GALRIqNv" target="_blank">CORALANI 코랄라니</a><span class="stars">★★★</span></div>
+          <div class="event-meta">10:00–22:00 · 機張郡 기장해안로 32</div>
+          <span class="tag t-cafe">咖啡廳</span>
+        </div>
+      </div>
+      <div class="event-card">
+        <div class="event-time">白天</div><div class="event-dot"></div>
+        <div class="event-body">
+          <div class="event-name"><a href="https://naver.me/5IS92bMA" target="_blank">釜山 X Sky 부산엑스더스카이</a><span class="stars">★☆☆</span></div>
+          <div class="event-meta">10:00–21:00 · 海雲台 달맞이길 30 · 世界最高星巴克</div>
+          <span class="tag t-paid">要錢景點</span>
+        </div>
+      </div>
+      <div class="event-card">
+        <div class="event-time">白天</div><div class="event-dot"></div>
+        <div class="event-body">
+          <div class="event-name">海雲台海灘 해운대<span class="stars">★★☆</span></div>
+          <div class="event-meta">免費 · 海雲台 우동</div>
+          <span class="tag t-free">免費景點</span>
+        </div>
+      </div>
+      <div class="event-card">
+        <div class="event-time">晚餐</div><div class="event-dot blue"></div>
+        <div class="event-body">
+          <div class="event-name"><a href="https://naver.me/G386sb6m" target="_blank">晚餐：濟洲間烤肉 제줏간 부산서면점</a><span class="stars">★★☆</span></div>
+          <div class="event-meta">16:00–24:00 · 西面 중앙대로691번가길 11</div>
+          <span class="tag t-rest">餐廳</span>
+        </div>
+      </div>
+      <div class="event-card">
+        <div class="event-time">20:30</div><div class="event-dot blue"></div>
+        <div class="event-body">
+          <div class="event-name"><a href="https://naver.me/x7ndUL9U" target="_blank">鑽石灣遊艇 다이아몬드베이</a><span class="stars">★★★</span></div>
+          <div class="event-meta">班次 18:30 / 19:30 / 20:30 · 南區 · 約50分鐘</div>
+          <div class="event-note">夜間現場另收 ₩5,000 · 需提前預訂（截止5/27！）</div>
+          <span class="tag t-paid">要錢景點</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Day 7 -->
+  <div id="day-7" class="day-content">
+    <div class="day-banner"><span class="day-label">DAY 07</span><span class="day-sep">｜</span><span class="day-area">出發回家</span></div>
+    <div class="event-list">
+      <div class="event-card">
+        <div class="event-time">清晨</div><div class="event-dot blue"></div>
+        <div class="event-body">
+          <div class="event-name"><a href="https://naver.me/FZ275N7M" target="_blank">Hill Spa 힐스파（備用）</a><span class="stars">★★★</span></div>
+          <div class="event-meta">24小時 · 海雲台 달맞이길117번길 11 · 釜山pass可折抵4小時</div>
+          <span class="tag t-hotel">住宿</span>
+        </div>
+      </div>
+      <div class="event-card">
+        <div class="event-time">07:45</div><div class="event-dot"></div>
+        <div class="event-body">
+          <div class="event-name">何璇：釜山 → 香港　香港快運 UO607</div>
+          <div class="event-meta">07:45 → 10:20</div>
+          <span class="tag t-move">交通</span>
+        </div>
+      </div>
+      <div class="event-card">
+        <div class="event-time">09:00</div><div class="event-dot"></div>
+        <div class="event-body">
+          <div class="event-name">黃鈁：釜山出發　大韓航空</div>
+          <div class="event-meta">09:00 → 22:30</div>
+          <span class="tag t-move">交通</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════ 餐食資訊 ═══════════════════ -->
+<section id="food" class="section">
+  <div class="section-title">餐食資訊</div>
+  <div class="food-section"><h3>早餐</h3><div class="food-grid">
+    <div class="sub-card"><h4><a href="https://naver.me/Fw7ivtV9" target="_blank">offon 오프온</a></h4><p>8:00–17:00 · 海雲台 · Day 6｜法式吐司必吃</p></div>
+  </div></div>
+  <div class="food-section"><h3>午餐</h3><div class="food-grid">
+    <div class="sub-card"><h4><a href="https://naver.me/5mI03xa7" target="_blank">大海鮑魚粥 바다마루전복죽</a></h4><p>7:00–14:00 &amp; 16:00–20:00 · 海雲台 迎月路 · Day 3</p></div>
+    <div class="sub-card"><h4>樂天百貨（解決午餐）</h4><p>10:30–20:30 · 西面 · Day 2</p></div>
+  </div></div>
+  <div class="food-section"><h3>晚餐</h3><div class="food-grid">
+    <div class="sub-card"><h4><a href="https://naver.me/GMmg7amE" target="_blank">嚴湧帛豬肉湯飯 엄용백 돼지국밥</a></h4><p>8:00–20:30 · 海雲台 · Day 3｜白飯已泡湯裡，別多點！</p></div>
+    <div class="sub-card"><h4><a href="https://naver.me/G58gLMg2" target="_blank">83獬豸 83해치（西面）</a></h4><p>16:00–00:30 · 西面 · Day 2｜排隊3hr+，建議用CatchTable訂位</p></div>
+    <div class="sub-card"><h4><a href="https://naver.me/G386sb6m" target="_blank">濟洲間烤肉 제줏간 부산서면점</a></h4><p>16:00–24:00 · 西面 · Day 6</p></div>
+    <div class="sub-card"><h4><a href="https://naver.me/F3TjROE7" target="_blank">濟洲家鮑魚粥 제주가（西面）★★★</a></h4><p>8:00–22:00 · 西面｜備用選擇</p></div>
+  </div></div>
+  <div class="food-section"><h3>咖啡廳 &amp; 甜點</h3><div class="food-grid">
+    <div class="sub-card"><h4><a href="https://naver.me/Gxk1OJez" target="_blank">DIART 디아트커피</a></h4><p>9:30–21:00 · 青沙浦 · Day 3｜蜂蜜奶油麵包必點</p></div>
+    <div class="sub-card"><h4><a href="https://naver.me/xrSQSF2f" target="_blank">自然島鹽可頌 자연도소금빵</a></h4><p>9:00–22:00 · 迎月路 · Day 3</p></div>
+    <div class="sub-card"><h4><a href="https://naver.me/5WOQqri9" target="_blank">all Sunday 올선데이 광안점</a></h4><p>8:00–22:00 · 廣安里 · Day 1</p></div>
+    <div class="sub-card"><h4><a href="https://naver.me/GDLH9RqB" target="_blank">stue 스투</a></h4><p>10:00–20:00 · 田浦 · Day 2</p></div>
+    <div class="sub-card"><h4><a href="https://naver.me/GSDABss1" target="_blank">having moment 해빙모먼트</a></h4><p>9:00–20:00 · 影島 · Day 4</p></div>
+    <div class="sub-card"><h4><a href="https://naver.me/GALRIqNv" target="_blank">CORALANI 코랄라니</a></h4><p>10:00–22:00 · 機張 · Day 6</p></div>
+  </div></div>
+  <div class="food-section"><h3>其他</h3><div class="food-grid">
+    <div class="sub-card"><h4><a href="https://naver.me/GBFHT97H" target="_blank">炸雞 복계로통닭</a></h4><p>15:30–01:20 · 西面｜ting大推，希望可以叫外送吃</p></div>
+  </div></div>
+</section>
+
+<!-- ═══════════════════ 行李清單 ═══════════════════ -->
+<section id="packing" class="section">
+  <div class="pack-header">
+    <div class="section-title" style="margin-bottom:0;border-bottom:none">行李清單</div>
+    <span class="pack-progress" id="packProgress"></span>
+  </div>
+  <div style="height:2px;background:var(--black);margin-bottom:20px"></div>
+
+  <div class="pack-category"><h3>重要</h3><div class="pack-grid" id="pack-important"></div></div>
+  <div class="pack-category"><h3>化妝品</h3><div class="pack-grid" id="pack-cosmetics"></div></div>
+  <div class="pack-category"><h3>換洗衣物</h3><div class="pack-grid" id="pack-clothes"></div></div>
+  <div class="pack-category"><h3>盥洗用具</h3><div class="pack-grid" id="pack-toiletries"></div></div>
+  <div class="pack-category"><h3>隨身包</h3><div class="pack-grid" id="pack-carryon"></div></div>
+</section>
+
+<!-- ═══════════════════ 記帳 ═══════════════════ -->
+<section id="accounting" class="section">
+  <div class="section-title">記帳</div>
+
+  <div class="exchange-row">
+    <span>匯率：</span>
+    <span>₩1,000 =</span>
+    <input type="number" id="rateInput" value="24" step="0.1" onchange="updateRate(this.value)" style="width:60px">
+    <span>TWD（可自行調整）</span>
+  </div>
+
+  <div class="acct-top">
+    <div class="acct-form">
+      <h3>新增款項</h3>
+      <div class="form-row">
+        <label>項目名稱</label>
+        <input type="text" id="expItem" placeholder="例：午餐、交通費">
+      </div>
+      <div class="form-row">
+        <label>金額</label>
+        <div class="amt-row">
+          <input type="number" id="expAmt" placeholder="0" min="0">
+          <select id="expCur">
+            <option value="KRW">₩ KRW</option>
+            <option value="TWD">NT$ TWD</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-row">
+        <label>日期</label>
+        <input type="date" id="expDate" value="2026-06-23">
+      </div>
+      <div class="form-row">
+        <label>付款人（單選）</label>
+        <div class="cb-group" id="payerGroup"></div>
+      </div>
+      <div class="form-row">
+        <label>平攤成員（可複選）</label>
+        <div class="cb-group" id="splitGroup"></div>
+      </div>
+      <button class="btn-add" onclick="addExpense()">新增款項</button>
+    </div>
+
+    <div class="acct-list">
+      <h3>款項明細</h3>
+      <div style="overflow-x:auto">
+        <table class="exp-table">
+          <thead><tr><th>日期</th><th>項目</th><th>金額</th><th>付款人</th><th>平攤</th><th></th></tr></thead>
+          <tbody id="expTbody"><tr><td colspan="6" style="color:var(--gray-light);font-size:.78rem;padding:20px;text-align:center">尚無款項</td></tr></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <div class="settlement" id="settlementBox">
+    <h3>結算</h3>
+    <div class="bal-grid" id="balGrid"></div>
+    <div id="settleList"><div class="settle-empty">尚無需要結算的款項</div></div>
+  </div>
+</section>
+
+<!-- ═══════════════════ 旅遊資訊 ═══════════════════ -->
+<section id="info" class="section">
+  <div class="section-title">旅遊資訊</div>
+  <div class="info-grid">
+    <div class="info-card"><h3>航班（何、璇）</h3><ul>
+      <li><strong>台北→釜山：</strong>釜山航空 BX792｜06/23 16:40→19:55</li>
+      <li><strong>釜山→香港：</strong>香港快運 UO607｜06/29 07:45→10:20</li>
+      <li><strong>香港→台北：</strong>星宇航空 JX236｜07/02 20:10→22:10</li>
+    </ul></div>
+    <div class="info-card"><h3>航班（黃、鈁）</h3><ul>
+      <li><strong>去程：</strong>大韓航空｜06/23 12:00→15:30</li>
+      <li><strong>回程：</strong>大韓航空｜06/29 09:00→22:30</li>
+    </ul></div>
+    <div class="info-card"><h3>住宿</h3><ul>
+      <li>釜山水營區整套服務式公寓</li>
+      <li>06/23→06/28（6晚）</li>
+      <li>廣安2洞 199-3 <strong>1003號</strong></li>
+      <li>地鐵金蓮站 · 可寄放行李 · 自助入住</li>
+      <li><a href="https://naver.me/5zU5f4C1" target="_blank">Naver 地圖 →</a></li>
+    </ul></div>
+    <div class="info-card"><h3>即時匯率</h3>
+      <p><a href="https://wise.com/gb/currency-converter/fx-widget/table?sourceCurrency=KRW&targetCurrencies=USD%2CTWD%2CHKD" target="_blank">Wise 匯率查詢 →</a></p>
+      <p style="margin-top:6px;font-size:.76rem;color:#ccc">釜山pass 48hr：₩85,000（約NT$1,811，5/11匯率）</p>
+    </div>
+    <div class="info-card"><h3>必備 APP</h3><ul>
+      <li>Naver Map（導航必備）</li>
+      <li>Kakao Map</li>
+      <li>Papago（翻譯）</li>
+      <li>Kakao T（叫車）</li>
+      <li>WowPass（外幣換兌）</li>
+      <li>CatchTable（訂位）</li>
+    </ul></div>
+  </div>
+</section>
+
+</main>
+<!-- Hidden YouTube player -->
+<div id="yt-player" style="position:fixed;bottom:-9999px;left:-9999px;width:1px;height:1px;pointer-events:none"></div>
+
+<!-- Music button -->
+<button id="music-btn" onclick="toggleMusic()" title="背景音樂">
+  <span class="note">♪</span>
+  <span class="bars"><span class="bar"></span><span class="bar"></span><span class="bar"></span></span>
+</button>
+
+<footer>✦ 釜山畢業旅行 · 2026 · 一起把回憶塞滿七天六夜 ✦</footer>
+
+<script src="https://www.youtube.com/iframe_api"></script>
+<script>
+// ─── Nav / Day switching ───────────────────────────
+function showSection(id, el) {
+  document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  el.classList.add('active');
+  if (id === 'packing') updatePackProgress();
+  if (id === 'accounting') renderAccounting();
+}
+function showDay(n, el) {
+  document.querySelectorAll('.day-content').forEach(d => d.classList.remove('active'));
+  document.querySelectorAll('.day-tab').forEach(t => t.classList.remove('active'));
+  document.getElementById('day-' + n).classList.add('active');
+  el.classList.add('active');
+}
+
+// ─── Packing List ──────────────────────────────────
+const PACK_DATA = {
+  important:  ['外套','小被被','衛生棉','平板','一條根','小面紙','轉接頭（220v圓形雙頭插頭）+充電器','止痛藥、感冒藥','墨鏡'],
+  cosmetics:  ['隱形眼鏡','防曬','化妝包','卸妝油（巾）','鯊魚夾','眼鏡+盒'],
+  clothes:    ['衣服','褲子','內褲（免洗褲）','內衣','襪子','臭衣袋','泳衣'],
+  toiletries: ['牙刷牙膏','洗髮精','沐浴乳','毛巾','浴巾','髮油'],
+  carryon:    ['護照','現金','雨傘','面紙','行充+線','耳機','水壺','帽子','口紅','頭髮蜜粉','錢包','鑰匙','眼藥水','飲料提袋','一條根','筆','相機+電池+充電器']
+};
+
+function buildPackList() {
+  Object.entries(PACK_DATA).forEach(([cat, items]) => {
+    const el = document.getElementById('pack-' + cat);
+    if (!el) return;
+    el.innerHTML = items.map((item, i) => {
+      const id = `pack-${cat}-${i}`;
+      const checked = localStorage.getItem(id) === '1';
+      return `<label class="pack-item${checked?' checked':''}" id="lbl-${id}">
+        <input type="checkbox" id="${id}" ${checked?'checked':''} onchange="togglePack('${id}')">
+        <span>${item}</span>
+      </label>`;
+    }).join('');
+  });
+  updatePackProgress();
+}
+
+function togglePack(id) {
+  const cb = document.getElementById(id);
+  const lbl = document.getElementById('lbl-' + id);
+  lbl.classList.toggle('checked', cb.checked);
+  localStorage.setItem(id, cb.checked ? '1' : '0');
+  updatePackProgress();
+}
+
+function updatePackProgress() {
+  const all = document.querySelectorAll('#packing input[type=checkbox]');
+  const done = [...all].filter(c => c.checked).length;
+  const el = document.getElementById('packProgress');
+  if (el) el.textContent = `${done} / ${all.length} 已確認`;
+}
+
+// ─── Music ────────────────────────────────────────
+let ytPlayer = null, ytReady = false, musicOn = false;
+function onYouTubeIframeAPIReady() {
+  ytPlayer = new YT.Player('yt-player', {
+    videoId: '6Ycn9qZK09I',
+    playerVars: { autoplay: 0, loop: 1, playlist: '6Ycn9qZK09I', controls: 0 },
+    events: { onReady: () => { ytReady = true; } }
+  });
+}
+function toggleMusic() {
+  if (!ytReady) return;
+  const btn = document.getElementById('music-btn');
+  if (musicOn) { ytPlayer.pauseVideo(); btn.classList.remove('playing'); }
+  else          { ytPlayer.playVideo();  btn.classList.add('playing'); }
+  musicOn = !musicOn;
+}
+
+// ─── Accounting ────────────────────────────────────
+let members = ['何','璇','黃','鈁'];
+let expenses = [];
+let exchangeRate = 24;
+let payerSel = '';
+let splitSel = new Set();
+
+function loadAcct() {
+  const e = localStorage.getItem('busan-exp'); if (e) expenses = JSON.parse(e);
+  const m = localStorage.getItem('busan-mem'); if (m) members = JSON.parse(m);
+  const r = localStorage.getItem('busan-rate'); if (r) exchangeRate = parseFloat(r);
+  document.getElementById('rateInput').value = exchangeRate;
+}
+
+function saveAcct() {
+  localStorage.setItem('busan-exp', JSON.stringify(expenses));
+  localStorage.setItem('busan-mem', JSON.stringify(members));
+  localStorage.setItem('busan-rate', String(exchangeRate));
+}
+
+function updateRate(v) {
+  exchangeRate = parseFloat(v) || 24;
+  saveAcct(); renderSettlement();
+}
+
+function buildMemberButtons() {
+  const pg = document.getElementById('payerGroup');
+  const sg = document.getElementById('splitGroup');
+  pg.innerHTML = members.map(m =>
+    `<button class="mcb${payerSel===m?' sel-payer':''}" onclick="selPayer('${m}',this)">${m}</button>`
+  ).join('');
+  sg.innerHTML = members.map(m =>
+    `<button class="mcb${splitSel.has(m)?' sel':''}" onclick="togSplit('${m}',this)">${m}</button>`
+  ).join('');
+}
+
+function selPayer(m, el) {
+  payerSel = m;
+  document.querySelectorAll('#payerGroup .mcb').forEach(b => b.classList.remove('sel-payer'));
+  el.classList.add('sel-payer');
+}
+
+function togSplit(m, el) {
+  if (splitSel.has(m)) { splitSel.delete(m); el.classList.remove('sel'); }
+  else { splitSel.add(m); el.classList.add('sel'); }
+}
+
+function addExpense() {
+  const item = document.getElementById('expItem').value.trim();
+  const amt  = parseFloat(document.getElementById('expAmt').value);
+  const cur  = document.getElementById('expCur').value;
+  const date = document.getElementById('expDate').value;
+  if (!item || !amt || !payerSel || splitSel.size === 0) {
+    alert('請填寫所有欄位並選擇付款人和平攤成員'); return;
+  }
+  expenses.push({ id: Date.now(), item, amount: amt, currency: cur, date, payer: payerSel, participants: [...splitSel] });
+  saveAcct(); renderAccounting();
+  document.getElementById('expItem').value = '';
+  document.getElementById('expAmt').value = '';
+}
+
+function delExpense(id) {
+  expenses = expenses.filter(e => e.id !== id);
+  saveAcct(); renderAccounting();
+}
+
+function toTWD(amt, cur) {
+  return cur === 'KRW' ? amt / (1000 / exchangeRate) : amt;
+}
+
+function renderAccounting() {
+  buildMemberButtons();
+  // Table
+  const tbody = document.getElementById('expTbody');
+  if (expenses.length === 0) {
+    tbody.innerHTML = '<tr><td colspan="6" style="color:var(--gray-light);font-size:.78rem;padding:20px;text-align:center">尚無款項</td></tr>';
+  } else {
+    tbody.innerHTML = [...expenses].reverse().map(e => {
+      const amtStr = e.currency === 'KRW' ? `₩${e.amount.toLocaleString()}` : `NT$${e.amount.toLocaleString()}`;
+      const twdStr = `≈NT$${Math.round(toTWD(e.amount, e.currency))}`;
+      return `<tr>
+        <td>${e.date.slice(5)}</td>
+        <td>${e.item}</td>
+        <td>${amtStr}<br><span style="color:var(--gray-light);font-size:.68rem">${twdStr}</span></td>
+        <td>${e.payer}</td>
+        <td style="font-size:.7rem">${e.participants.join('、')}</td>
+        <td><button class="btn-del" onclick="delExpense(${e.id})">✕</button></td>
+      </tr>`;
+    }).join('');
+  }
+  renderSettlement();
+}
+
+function renderSettlement() {
+  const balances = {};
+  members.forEach(m => balances[m] = 0);
+  expenses.forEach(e => {
+    const total = toTWD(e.amount, e.currency);
+    const share = total / e.participants.length;
+    if (balances[e.payer] !== undefined) balances[e.payer] += total;
+    e.participants.forEach(p => { if (balances[p] !== undefined) balances[p] -= share; });
+  });
+
+  // Balance cards
+  const bg = document.getElementById('balGrid');
+  bg.innerHTML = members.map(m => {
+    const b = Math.round(balances[m]);
+    const cls = b > 0 ? 'pos' : b < 0 ? 'neg' : 'zer';
+    const sign = b > 0 ? '+' : '';
+    return `<div class="bal-card"><div class="bname">${m}</div><div class="bamt ${cls}">${sign}NT$${Math.abs(b)}</div></div>`;
+  }).join('');
+
+  // Settle
+  const sl = document.getElementById('settleList');
+  const transactions = minTransactions(balances);
+  if (transactions.length === 0) {
+    sl.innerHTML = '<div class="settle-empty">目前無需結算</div>';
+  } else {
+    sl.innerHTML = transactions.map(t =>
+      `<div class="settle-row">
+        <span><strong>${t.from}</strong> 需支付</span>
+        <span class="settle-arrow">→</span>
+        <span><strong>${t.to}</strong></span>
+        <span class="settle-amt">NT$${Math.round(t.amount)}</span>
+      </div>`
+    ).join('');
+  }
+}
+
+function minTransactions(bal) {
+  const cred = Object.entries(bal).filter(([,v]) => v > 0.5).map(([n,v]) => ({n, v})).sort((a,b) => b.v-a.v);
+  const debt = Object.entries(bal).filter(([,v]) => v < -0.5).map(([n,v]) => ({n, v})).sort((a,b) => a.v-b.v);
+  const res = [];
+  let ci = 0, di = 0;
+  while (ci < cred.length && di < debt.length) {
+    const amt = Math.min(cred[ci].v, -debt[di].v);
+    res.push({ from: debt[di].n, to: cred[ci].n, amount: amt });
+    cred[ci].v -= amt; debt[di].v += amt;
+    if (cred[ci].v < 0.5) ci++;
+    if (-debt[di].v < 0.5) di++;
+  }
+  return res;
+}
+
+// ─── Init ──────────────────────────────────────────
+loadAcct();
+buildPackList();
+renderAccounting();
+</script>
+</body>
+</html>
